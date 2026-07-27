@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Julliany Alves | Encontre seu imóvel em Palmas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --black:#0b0b0c;
+    --black-soft:#151517;
+    --black-card:#111113;
+    --yellow:#f4c218;
+    --yellow-soft:#ffe08a;
+    --white:#f7f5f0;
+    --gray:#8b8b8f;
+    --line: rgba(244,194,24,0.14);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%;}
+  body{
+    background:var(--black);
+    color:var(--white);
+    font-family:'Inter', sans-serif;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    position:relative;
+    overflow-x:hidden;
+  }
+
+  /* blueprint grid background — "na planta" motif */
+  .blueprint{
+    position:fixed;
+    inset:0;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events:none;
+    z-index:0;
+    opacity:0.5;
+  }
+  .blueprint::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background: radial-gradient(circle at 50% 0%, rgba(244,194,24,0.08), transparent 60%);
+  }
+  /* corner crop marks like an architectural drawing sheet */
+  .crop{position:fixed; width:18px; height:18px; border-color:var(--yellow); opacity:0.55; z-index:1;}
+  .crop.tl{top:20px; left:20px; border-top:2px solid; border-left:2px solid;}
+  .crop.tr{top:20px; right:20px; border-top:2px solid; border-right:2px solid;}
+  .crop.bl{bottom:20px; left:20px; border-bottom:2px solid; border-left:2px solid;}
+  .crop.br{bottom:20px; right:20px; border-bottom:2px solid; border-right:2px solid;}
+
+  header{
+    position:relative;
+    z-index:2;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:22px 28px;
+  }
+  .brand{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--white);
+  }
+  .brand span{color:var(--yellow);}
+
+  .progress-track{
+    position:relative;
+    z-index:2;
+    height:3px;
+    width:100%;
+    background:var(--black-soft);
+  }
+  .progress-fill{
+    height:100%;
+    background:var(--yellow);
+    width:0%;
+    transition:width .5s cubic-bezier(.65,0,.35,1);
+  }
+
+  main{
+    position:relative;
+    z-index:2;
+    flex:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:40px 20px;
+  }
+
+  .stage{
+    width:100%;
+    max-width:620px;
+  }
+
+  .step-tag{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    color:var(--yellow);
+    letter-spacing:0.08em;
+    margin-bottom:18px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .step-tag .rule{flex:1; height:1px; background:var(--line);}
+
+  .step{
+    display:none;
+    animation: rise .5s cubic-bezier(.2,.8,.2,1);
+  }
+  .step.active{display:block;}
+  @keyframes rise{
+    from{opacity:0; transform:translateY(16px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+
+  h1{
+    font-family:'Anton', sans-serif;
+    font-weight:400;
+    font-size:clamp(28px, 5vw, 42px);
+    line-height:1.15;
+    letter-spacing:0.01em;
+    margin-bottom:8px;
+    text-transform:uppercase;
+  }
+  h1 .hi{color:var(--yellow);}
+
+  .sub{
+    color:var(--gray);
+    font-size:15px;
+    margin-bottom:32px;
+  }
+
+  .options{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .opt{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    width:100%;
+    text-align:left;
+    background:var(--black-card);
+    border:1px solid rgba(255,255,255,0.08);
+    color:var(--white);
+    padding:16px 18px;
+    border-radius:6px;
+    font-family:'Inter',sans-serif;
+    font-size:16px;
+    font-weight:500;
+    cursor:pointer;
+    transition: border-color .15s, background .15s, transform .1s;
+  }
+  .opt:hover{border-color:var(--yellow); background:#17171a;}
+  .opt:active{transform:scale(0.99);}
+  .opt.selected{border-color:var(--yellow); background:#1c1a10;}
+  .opt-key{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--black);
+    background:var(--yellow);
+    width:24px; height:24px;
+    display:flex; align-items:center; justify-content:center;
+    border-radius:4px;
+    flex-shrink:0;
+  }
+
+  input[type=text], input[type=tel]{
+    width:100%;
+    background:transparent;
+    border:none;
+    border-bottom:2px solid rgba(255,255,255,0.18);
+    color:var(--white);
+    font-family:'Inter', sans-serif;
+    font-size:22px;
+    padding:10px 2px;
+    outline:none;
+    transition:border-color .2s;
+  }
+  input[type=text]:focus, input[type=tel]:focus{border-color:var(--yellow);}
+  input::placeholder{color:#55555a;}
+
+  .actions{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    margin-top:32px;
+  }
+  .btn{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:14px;
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+    background:var(--yellow);
+    color:var(--black);
+    border:none;
+    padding:14px 26px;
+    border-radius:6px;
+    cursor:pointer;
+    font-weight:500;
+    transition: background .15s, transform .1s;
+  }
+  .btn:hover{background:var(--yellow-soft);}
+  .btn:active{transform:scale(0.98);}
+  .btn:disabled{opacity:0.35; cursor:not-allowed;}
+  .hint{
+    color:#55555a;
+    font-size:13px;
+    font-family:'IBM Plex Mono', monospace;
+  }
+  .back{
+    background:none;
+    border:none;
+    color:var(--gray);
+    font-size:13px;
+    cursor:pointer;
+    font-family:'IBM Plex Mono', monospace;
+  }
+  .back:hover{color:var(--yellow);}
+
+  /* final step */
+  .final-icon{
+    width:56px; height:56px;
+    border:2px solid var(--yellow);
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    margin-bottom:22px;
+    color:var(--yellow);
+    font-size:26px;
+  }
+
+  footer{
+    position:relative;
+    z-index:2;
+    text-align:center;
+    padding:16px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:#4a4a4d;
+    letter-spacing:0.05em;
+  }
+
+  @media (max-width:480px){
+    header{padding:18px 20px;}
+    .opt{padding:14px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="blueprint"></div>
+<div class="crop tl"></div>
+<div class="crop tr"></div>
+<div class="crop bl"></div>
+<div class="crop br"></div>
+
+<header>
+  <div class="brand">Julliany <span>Alves</span> · Imóveis Palmas</div>
+</header>
+
+<div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+<main>
+  <div class="stage">
+
+    <!-- Step 1: nome -->
+    <div class="step active" data-step="1">
+      <div class="step-tag">01 / 07<div class="rule"></div></div>
+      <h1>Olá <span class="hi">👋</span> antes de tudo, qual é o seu nome?</h1>
+      <p class="sub">Assim consigo te chamar certo quando falarmos no WhatsApp.</p>
+      <input type="text" id="q1" placeholder="Digite seu nome" autocomplete="off">
+      <div class="actions">
+        <button class="btn" onclick="next(1)" id="btn1" disabled>Continuar →</button>
+        <span class="hint">pressione Enter</span>
+      </div>
+    </div>
+
+    <!-- Step 2: orçamento -->
+    <div class="step" data-step="2">
+      <div class="step-tag">02 / 07<div class="rule"></div></div>
+      <h1>Qual faixa de valor <span class="hi">encaixa</span> no seu orçamento?</h1>
+      <p class="sub">Isso me ajuda a filtrar só o que faz sentido pra você.</p>
+      <div class="options">
+        <button class="opt" onclick="selectOpt(this,2)"><span class="opt-key">A</span>Até R$ 300 mil</button>
+        <button class="opt" onclick="selectOpt(this,2)"><span class="opt-key">B</span>R$ 300 mil – R$ 500 mil</button>
+        <button class="opt" onclick="selectOpt(this,2)"><span class="opt-key">C</span>R$ 500 mil – R$ 800 mil</button>
+        <button class="opt" onclick="selectOpt(this,2)"><span class="opt-key">D</span>Acima de R$ 800 mil</button>
+      </div>
+      <div class="actions"><button class="back" onclick="back(2)">← voltar</button></div>
+    </div>
+
+    <!-- Step 3: tipo -->
+    <div class="step" data-step="3">
+      <div class="step-tag">03 / 07<div class="rule"></div></div>
+      <h1>Que tipo de imóvel você <span class="hi">procura</span>?</h1>
+      <div class="options">
+        <button class="opt" onclick="selectOpt(this,3)"><span class="opt-key">A</span>Apartamento na planta</button>
+        <button class="opt" onclick="selectOpt(this,3)"><span class="opt-key">B</span>Apartamento pronto</button>
+        <button class="opt" onclick="selectOpt(this,3)"><span class="opt-key">C</span>Casa em condomínio</button>
+        <button class="opt" onclick="selectOpt(this,3)"><span class="opt-key">D</span>Ainda não sei, quero ver opções</button>
+      </div>
+      <div class="actions"><button class="back" onclick="back(3)">← voltar</button></div>
+    </div>
+
+    <!-- Step 4: região -->
+    <div class="step" data-step="4">
+      <div class="step-tag">04 / 07<div class="rule"></div></div>
+      <h1>Tem alguma <span class="hi">região</span> de preferência em Palmas?</h1>
+      <div class="options">
+        <button class="opt" onclick="selectOpt(this,4)"><span class="opt-key">A</span>Plano Diretor Sul</button>
+        <button class="opt" onclick="selectOpt(this,4)"><span class="opt-key">B</span>Plano Diretor Norte</button>
+        <button class="opt" onclick="selectOpt(this,4)"><span class="opt-key">C</span>Taquaralto / região sul</button>
+        <button class="opt" onclick="selectOpt(this,4)"><span class="opt-key">D</span>Sem preferência</button>
+      </div>
+      <div class="actions"><button class="back" onclick="back(4)">← voltar</button></div>
+    </div>
+
+    <!-- Step 5: finalidade -->
+    <div class="step" data-step="5">
+      <div class="step-tag">05 / 07<div class="rule"></div></div>
+      <h1>É para <span class="hi">morar</span> ou para <span class="hi">investir</span>?</h1>
+      <div class="options">
+        <button class="opt" onclick="selectOpt(this,5)"><span class="opt-key">A</span>Moradia própria</button>
+        <button class="opt" onclick="selectOpt(this,5)"><span class="opt-key">B</span>Investimento</button>
+        <button class="opt" onclick="selectOpt(this,5)"><span class="opt-key">C</span>Ainda estou decidindo</button>
+      </div>
+      <div class="actions"><button class="back" onclick="back(5)">← voltar</button></div>
+    </div>
+
+    <!-- Step 6: prazo -->
+    <div class="step" data-step="6">
+      <div class="step-tag">06 / 07<div class="rule"></div></div>
+      <h1>Para <span class="hi">quando</span> pretende comprar?</h1>
+      <div class="options">
+        <button class="opt" onclick="selectOpt(this,6)"><span class="opt-key">A</span>Estou pronto agora</button>
+        <button class="opt" onclick="selectOpt(this,6)"><span class="opt-key">B</span>Nos próximos 6 meses</button>
+        <button class="opt" onclick="selectOpt(this,6)"><span class="opt-key">C</span>Entre 6 meses e 1 ano</button>
+        <button class="opt" onclick="selectOpt(this,6)"><span class="opt-key">D</span>Só pesquisando por enquanto</button>
+      </div>
+      <div class="actions"><button class="back" onclick="back(6)">← voltar</button></div>
+    </div>
+
+    <!-- Step 7: telefone -->
+    <div class="step" data-step="7">
+      <div class="step-tag">07 / 07<div class="rule"></div></div>
+      <h1>Por último, qual seu <span class="hi">WhatsApp</span>?</h1>
+      <p class="sub">Vou te enviar as opções que combinam com o que você respondeu.</p>
+      <input type="tel" id="q7" placeholder="(63) 9 9999-9999" autocomplete="off">
+      <div class="actions">
+        <button class="btn" onclick="finish()" id="btn7" disabled>Ver imóveis disponíveis →</button>
+      </div>
+      <div class="actions"><button class="back" onclick="back(7)">← voltar</button></div>
+    </div>
+
+    <!-- Final -->
+    <div class="step" data-step="8">
+      <div class="final-icon">✓</div>
+      <h1>Prontinho! <span class="hi">Recebemos</span> suas respostas.</h1>
+      <p class="sub">Te chamando agora no WhatsApp com as melhores opções pra você...</p>
+      <div class="actions">
+        <button class="btn" onclick="openWhatsapp()">Abrir WhatsApp agora →</button>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<footer>JULLIANY ALVES · CORRETORA DE IMÓVEIS · PALMAS/TO</footer>
+
+<script>
+  const totalSteps = 7;
+  const answers = {};
+  const WHATSAPP_NUMBER = "5563984933241";
+
+  function updateProgress(step){
+    const pct = Math.min((step/totalSteps)*100, 100);
+    document.getElementById('progressFill').style.width = pct + '%';
+  }
+
+  function showStep(n){
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+    document.querySelector('.step[data-step="'+n+'"]').classList.add('active');
+    updateProgress(Math.min(n, totalSteps));
+    if(n===1){ setTimeout(()=>document.getElementById('q1').focus(), 300); }
+    if(n===7){ setTimeout(()=>document.getElementById('q7').focus(), 300); }
+  }
+
+  function next(step){
+    if(step===1){
+      answers.nome = document.getElementById('q1').value.trim();
+      if(!answers.nome) return;
+    }
+    showStep(step+1);
+  }
+
+  function back(step){
+    showStep(step-1);
+  }
+
+  function selectOpt(el, step){
+    const group = el.parentElement;
+    [...group.children].forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    answers['step'+step] = el.textContent.trim();
+    setTimeout(()=> showStep(step+1), 250);
+  }
+
+  document.getElementById('q1').addEventListener('input', e=>{
+    document.getElementById('btn1').disabled = e.target.value.trim().length===0;
+  });
+  document.getElementById('q1').addEventListener('keydown', e=>{
+    if(e.key==='Enter' && !document.getElementById('btn1').disabled) next(1);
+  });
+
+  document.getElementById('q7').addEventListener('input', e=>{
+    document.getElementById('btn7').disabled = e.target.value.trim().length<8;
+  });
+  document.getElementById('q7').addEventListener('keydown', e=>{
+    if(e.key==='Enter' && !document.getElementById('btn7').disabled) finish();
+  });
+
+  function finish(){
+    answers.telefone = document.getElementById('q7').value.trim();
+    showStep(8);
+  }
+
+  function openWhatsapp(){
+    const msg =
+`Olá Julliany! Vim pelo formulário e quero saber mais sobre imóveis em Palmas.
+
+Nome: ${answers.nome || '-'}
+Orçamento: ${answers.step2 || '-'}
+Tipo de imóvel: ${answers.step3 || '-'}
+Região: ${answers.step4 || '-'}
+Finalidade: ${answers.step5 || '-'}
+Prazo: ${answers.step6 || '-'}
+Meu WhatsApp: ${answers.telefone || '-'}`;
+
+    const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+    window.open(url, '_blank');
+  }
+
+  updateProgress(1);
+</script>
+
+</body>
+</html>
